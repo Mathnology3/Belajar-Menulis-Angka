@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Menulis Angka 1-10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Comic Neue', cursive;
+        }
+        
+        .number-display {
+            font-size: 8rem;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+        }
+        
+        @media (max-width: 640px) {
+            .number-display {
+                font-size: 6rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .number-display {
+                font-size: 4rem;
+            }
+        }
+        
+        .trace-area {
+            background: linear-gradient(45deg, #f0f9ff 25%, transparent 25%), 
+                        linear-gradient(-45deg, #f0f9ff 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #f0f9ff 75%), 
+                        linear-gradient(-45deg, transparent 75%, #f0f9ff 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        
+        .writing-guide {
+            stroke-dasharray: 10, 5;
+            stroke: #94a3b8;
+            stroke-width: 2;
+            fill: none;
+            animation: dash 3s linear infinite;
+        }
+        
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -15;
+            }
+        }
+        
+        .celebration {
+            animation: bounce 0.6s ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            80% { transform: translateY(-10px); }
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+        
+        .draggable {
+            cursor: grab;
+            transition: all 0.2s ease;
+        }
+        
+        .draggable:hover {
+            transform: scale(1.05);
+        }
+        
+        .draggable.dragging {
+            cursor: grabbing;
+            transform: rotate(5deg) scale(1.1);
+            z-index: 1000;
+            opacity: 0.8;
+        }
+        
+        .drop-zone {
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.drag-over {
+            background-color: #dbeafe !important;
+            border: 3px dashed #3b82f6;
+            transform: scale(1.02);
+        }
+        
+        .matched {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+            color: white !important;
+            animation: matchSuccess 0.6s ease;
+        }
+        
+        .wrong-match {
+            animation: shake 0.5s ease;
+        }
+        
+        @keyframes matchSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-400 via-pink-400 to-red-400 min-h-screen">
+    <div class="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-6 sm:mb-8">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-2">🔢 Belajar Menulis Angka</h1>
+            <p class="text-base sm:text-lg md:text-xl text-white/90">Mari belajar menulis angka 1 sampai 10!</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-2xl sm:rounded-3xl shadow-2xl p-3 sm:p-6 md:p-8 mx-auto">
+            <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-4 mb-6 sm:mb-8">
+                <button onclick="showTab('learning')" id="learningTab" class="tab-btn bg-blue-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-bold transition-all duration-200 text-sm sm:text-base">
+                    ✏️ Belajar Menulis
+                </button>
+                <button onclick="showTab('game')" id="gameTab" class="tab-btn bg-gray-300 text-gray-700 px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-bold transition-all duration-200 text-sm sm:text-base">
+                    🎮 Permainan Mencocokkan
+                </button>
+            </div>
+
+        <!-- Learning Tab Content -->
+        <div id="learningContent" class="tab-content">
+            <!-- Number Selection -->
+            <div class="mb-6 sm:mb-8">
+                <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-3 sm:mb-4 text-center">Pilih Angka:</h2>
+                <div class="grid grid-cols-5 sm:grid-cols-10 gap-1 sm:gap-2 md:gap-3">
+                    <button onclick="selectNumber(1)" class="number-btn bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 transform hover:scale-105 text-sm sm:text-base">1</button>
+                    <button onclick="selectNumber(2)" class="number-btn bg-green-500 hover:bg-green-600 text-white font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 transform hover:scale-105 text-sm sm:text-base">2</button>
+                    <button onclick="selectNumber(3)" class="number-btn bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 transform hover:scale-105 text-sm sm:text-base">3</button>
+                    <button onclick="selectNumber(4)" class="number-btn bg-red-500 hover:bg-red-600 text-white font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 transform hover:scale-105 text-sm sm:text-base">4</button>
+                    <button onclick="selectNumber(5)" class="number-btn bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 transform hover:scale-105 text-sm sm:text-base">5</button>
+                    <button onclick="selectNumber(6)" class="number-btn bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 transform hover:scale-105 text-sm sm:text-base">6</button>
+                    <button onclick="selectNumber(7)" class="number-btn bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 transform hover:scale-105 text-sm sm:text-base">7</button>
+                    <button onclick="selectNumber(8)" class="number-btn bg-teal-500 hover:bg-teal-600 text-white font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 transform hover:scale-105 text-sm sm:text-base">8</button>
+                    <button onclick="selectNumber(9)" class="number-btn bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 transform hover:scale-105 text-sm sm:text-base">9</button>
+                    <button onclick="selectNumber(10)" class="number-btn bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 transform hover:scale-105 text-sm sm:text-base">10</button>
+                </div>
+            </div>
+
+            <!-- Learning Area -->
+            <div class="grid lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
+                <!-- Number Display -->
+                <div class="text-center order-1 lg:order-1">
+                    <div class="bg-gradient-to-br from-blue-100 to-purple-100 rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 mb-3 sm:mb-4">
+                        <div id="currentNumber" class="text-6xl sm:text-7xl lg:text-8xl font-bold text-blue-600 mb-2">1</div>
+                        <div id="numberName" class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-700 mb-2">Satu</div>
+                        <div id="numberObjects" class="text-2xl sm:text-3xl lg:text-4xl">🟦</div>
+                    </div>
+                    
+                    <!-- Writing Guide -->
+                    <div class="bg-gray-50 rounded-xl sm:rounded-2xl p-3 sm:p-4">
+                        <h3 class="text-sm sm:text-base lg:text-lg font-bold text-gray-700 mb-2">Cara Menulis:</h3>
+                        <div id="writingSteps" class="text-xs sm:text-sm text-gray-600">
+                            Mulai dari atas, tarik garis lurus ke bawah
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Practice Area -->
+                <div class="order-2 lg:order-2">
+                    <h3 class="text-base sm:text-lg lg:text-xl font-bold text-gray-800 mb-3 sm:mb-4 text-center">Area Latihan Menulis:</h3>
+                    <div class="trace-area bg-white border-2 sm:border-4 border-dashed border-blue-300 rounded-xl sm:rounded-2xl p-2 sm:p-4 mb-3 sm:mb-4" style="height: 250px; position: relative;">
+                        <canvas id="practiceCanvas" width="400" height="260" style="width: 100%; height: 100%; cursor: crosshair;"></canvas>
+                        <svg id="guideOverlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                            <path id="guidePath" class="writing-guide"></path>
+                        </svg>
+                    </div>
+                    
+                    <!-- Controls -->
+                    <div class="flex flex-wrap gap-2 sm:gap-3 justify-center">
+                        <button onclick="clearCanvas()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-3 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 text-xs sm:text-sm">
+                            🗑️ Hapus
+                        </button>
+                        <button onclick="showGuide()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-3 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 text-xs sm:text-sm">
+                            👁️ Panduan
+                        </button>
+                        <button onclick="hideGuide()" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-3 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-200 text-xs sm:text-sm">
+                            🙈 Sembunyikan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="mt-6 sm:mt-8 text-center">
+                <div class="bg-gradient-to-r from-green-400 to-blue-500 rounded-xl sm:rounded-2xl p-3 sm:p-4">
+                    <div id="encouragement" class="text-white text-sm sm:text-base lg:text-xl font-bold">Pilih angka untuk mulai belajar! 🌟</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Tab Content -->
+        <div id="gameContent" class="tab-content hidden">
+            <div class="text-center mb-4 sm:mb-6">
+                <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 mb-2">🎯 Cocokkan Angka dengan Bacaannya!</h2>
+                <p class="text-sm sm:text-base text-gray-600">Tarik angka ke bacaan yang benar</p>
+            </div>
+
+            <!-- Game Stats -->
+            <div class="flex flex-wrap justify-center gap-2 sm:gap-4 lg:gap-6 mb-4 sm:mb-6">
+                <div class="bg-blue-100 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2">
+                    <div class="text-blue-600 font-bold text-xs sm:text-sm lg:text-base">Skor: <span id="score">0</span></div>
+                </div>
+                <div class="bg-green-100 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2">
+                    <div class="text-green-600 font-bold text-xs sm:text-sm lg:text-base">Benar: <span id="correct">0</span></div>
+                </div>
+                <div class="bg-red-100 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2">
+                    <div class="text-red-600 font-bold text-xs sm:text-sm lg:text-base">Salah: <span id="wrong">0</span></div>
+                </div>
+            </div>
+
+            <!-- Game Area -->
+            <div class="grid lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 mb-4 sm:mb-6">
+                <!-- Numbers Column -->
+                <div class="bg-blue-50 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 order-1 lg:order-1">
+                    <h3 class="text-base sm:text-lg lg:text-xl font-bold text-blue-800 mb-3 sm:mb-4 text-center">Angka</h3>
+                    <div id="numbersColumn" class="space-y-2 sm:space-y-3">
+                        <!-- Numbers will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Words Column -->
+                <div class="bg-green-50 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 order-2 lg:order-2">
+                    <h3 class="text-base sm:text-lg lg:text-xl font-bold text-green-800 mb-3 sm:mb-4 text-center">Bacaan</h3>
+                    <div id="wordsColumn" class="space-y-2 sm:space-y-3">
+                        <!-- Words will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Controls -->
+            <div class="text-center flex flex-col sm:flex-row gap-2 sm:gap-4 justify-center">
+                <button onclick="startNewGame()" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 sm:py-3 px-4 sm:px-6 rounded-lg sm:rounded-xl transition-all duration-200 text-sm sm:text-base">
+                    🎮 Permainan Baru
+                </button>
+                <button onclick="resetGame()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 sm:py-3 px-4 sm:px-6 rounded-lg sm:rounded-xl transition-all duration-200 text-sm sm:text-base">
+                    🔄 Reset
+                </button>
+            </div>
+
+            <!-- Game Result -->
+            <div id="gameResult" class="mt-4 sm:mt-6 text-center hidden">
+                <div class="bg-yellow-100 border-2 border-yellow-300 rounded-xl sm:rounded-2xl p-4 sm:p-6">
+                    <div id="resultMessage" class="text-lg sm:text-xl lg:text-2xl font-bold text-yellow-800 mb-2"></div>
+                    <div id="resultDetails" class="text-sm sm:text-base text-yellow-700"></div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script>
+        let currentNum = 1;
+        let canvas, ctx;
+        let isDrawing = false;
+        
+        const numberData = {
+            1: { name: "Satu", objects: "🟦", steps: "Mulai dari atas, tarik garis lurus ke bawah", path: "M200,50 L200,200" },
+            2: { name: "Dua", objects: "🟦🟦", steps: "Garis melengkung ke kanan, lalu garis horizontal di bawah", path: "M150,80 Q250,50 250,120 Q250,150 150,180 L250,180" },
+            3: { name: "Tiga", objects: "🟦🟦🟦", steps: "Dua lengkungan bertumpuk, seperti huruf B terbalik", path: "M150,60 Q220,60 220,100 Q220,120 200,130 Q220,140 220,180 Q220,220 150,220" },
+            4: { name: "Empat", objects: "🟦🟦🟦🟦", steps: "Garis vertikal, garis horizontal, lalu garis vertikal pendek", path: "M180,50 L180,150 L250,150 M220,50 L220,200" },
+            5: { name: "Lima", objects: "🟦🟦🟦🟦🟦", steps: "Garis horizontal, garis vertikal, lalu lengkungan", path: "M250,60 L150,60 L150,130 Q150,130 220,130 Q250,130 250,180 Q250,220 180,220 Q150,220 150,190" },
+            6: { name: "Enam", objects: "🟦🟦🟦🟦🟦🟦", steps: "Lengkungan besar dengan lingkaran kecil di bawah", path: "M220,60 Q150,60 150,140 Q150,200 200,200 Q250,200 250,170 Q250,140 200,140 Q150,140 150,170" },
+            7: { name: "Tujuh", objects: "🟦🟦🟦🟦🟦🟦🟦", steps: "Garis horizontal di atas, lalu garis miring ke bawah", path: "M150,60 L250,60 L180,220" },
+            8: { name: "Delapan", objects: "🟦🟦🟦🟦🟦🟦🟦🟦", steps: "Dua lingkaran bertumpuk, seperti angka 0 di atas 0", path: "M200,60 Q150,60 150,90 Q150,120 200,120 Q250,120 250,90 Q250,60 200,60 M200,120 Q150,120 150,150 Q150,180 200,180 Q250,180 250,150 Q250,120 200,120" },
+            9: { name: "Sembilan", objects: "🟦🟦🟦🟦🟦🟦🟦🟦🟦", steps: "Lingkaran kecil di atas dengan garis melengkung ke bawah", path: "M200,120 Q150,120 150,90 Q150,60 200,60 Q250,60 250,90 Q250,120 200,120 Q250,120 250,180 Q220,220 180,200" },
+            10: { name: "Sepuluh", objects: "🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦", steps: "Angka 1 diikuti angka 0", path: "M170,50 L170,200 M230,60 Q280,60 280,130 Q280,200 230,200 Q180,200 180,130 Q180,60 230,60" }
+        };
+
+        function initCanvas() {
+            canvas = document.getElementById('practiceCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            // Mouse events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // Touch events
+            canvas.addEventListener('touchstart', handleTouch);
+            canvas.addEventListener('touchmove', handleTouch);
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+            
+            if (e.type === 'touchstart') {
+                startDrawing({offsetX: x, offsetY: y});
+            } else if (e.type === 'touchmove') {
+                draw({offsetX: x, offsetY: y});
+            }
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            ctx.beginPath();
+            ctx.moveTo(e.offsetX, e.offsetY);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            ctx.lineTo(e.offsetX, e.offsetY);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function selectNumber(num) {
+            currentNum = num;
+            const data = numberData[num];
+            
+            document.getElementById('currentNumber').textContent = num;
+            document.getElementById('numberName').textContent = data.name;
+            document.getElementById('numberObjects').textContent = data.objects;
+            document.getElementById('writingSteps').textContent = data.steps;
+            document.getElementById('encouragement').innerHTML = `Bagus! Sekarang coba tulis angka ${num} di area latihan! ✨`;
+            
+            // Update guide path
+            document.getElementById('guidePath').setAttribute('d', data.path);
+            
+            // Clear canvas
+            clearCanvas();
+            
+            // Add celebration effect
+            document.getElementById('currentNumber').classList.add('celebration');
+            setTimeout(() => {
+                document.getElementById('currentNumber').classList.remove('celebration');
+            }, 600);
+            
+            // Update button styles
+            document.querySelectorAll('.number-btn').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-white');
+            });
+            event.target.classList.add('ring-4', 'ring-white');
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function showGuide() {
+            document.getElementById('guideOverlay').style.display = 'block';
+        }
+
+        function hideGuide() {
+            document.getElementById('guideOverlay').style.display = 'none';
+        }
+
+        // Game variables
+        let gameScore = 0;
+        let correctMatches = 0;
+        let wrongMatches = 0;
+        let gameNumbers = [];
+        let gameWords = [];
+        let matches = {};
+        let draggedElement = null;
+
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-500', 'text-white');
+                btn.classList.add('bg-gray-300', 'text-gray-700');
+            });
+            
+            // Show selected tab content
+            if (tabName === 'learning') {
+                document.getElementById('learningContent').classList.remove('hidden');
+                document.getElementById('learningTab').classList.add('active');
+                document.getElementById('learningTab').classList.remove('bg-gray-300', 'text-gray-700');
+                document.getElementById('learningTab').classList.add('bg-blue-500', 'text-white');
+            } else if (tabName === 'game') {
+                document.getElementById('gameContent').classList.remove('hidden');
+                document.getElementById('gameTab').classList.add('active');
+                document.getElementById('gameTab').classList.remove('bg-gray-300', 'text-gray-700');
+                document.getElementById('gameTab').classList.add('bg-blue-500', 'text-white');
+                if (gameNumbers.length === 0) {
+                    startNewGame();
+                }
+            }
+        }
+
+        // Game functions
+        function startNewGame() {
+            gameScore = 0;
+            correctMatches = 0;
+            wrongMatches = 0;
+            matches = {};
+            
+            // Select 5 random numbers for the game
+            const allNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+            gameNumbers = shuffleArray(allNumbers).slice(0, 5);
+            gameWords = gameNumbers.map(num => numberData[num].name);
+            
+            // Shuffle words separately
+            gameWords = shuffleArray([...gameWords]);
+            
+            updateGameStats();
+            createGameElements();
+            hideGameResult();
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function createGameElements() {
+            const numbersColumn = document.getElementById('numbersColumn');
+            const wordsColumn = document.getElementById('wordsColumn');
+            
+            numbersColumn.innerHTML = '';
+            wordsColumn.innerHTML = '';
+            
+            // Create number elements
+            gameNumbers.forEach(num => {
+                const numberEl = document.createElement('div');
+                numberEl.className = 'draggable bg-blue-200 hover:bg-blue-300 p-3 sm:p-4 rounded-lg sm:rounded-xl text-center font-bold text-lg sm:text-xl lg:text-2xl text-blue-800 border-2 border-blue-300 touch-manipulation';
+                numberEl.textContent = num;
+                numberEl.draggable = true;
+                numberEl.dataset.number = num;
+                
+                numberEl.addEventListener('dragstart', handleDragStart);
+                numberEl.addEventListener('dragend', handleDragEnd);
+                
+                numbersColumn.appendChild(numberEl);
+            });
+            
+            // Create word elements (drop zones)
+            gameWords.forEach(word => {
+                const wordEl = document.createElement('div');
+                wordEl.className = 'drop-zone bg-green-200 hover:bg-green-300 p-3 sm:p-4 rounded-lg sm:rounded-xl text-center font-bold text-base sm:text-lg lg:text-xl text-green-800 border-2 border-green-300 min-h-[50px] sm:min-h-[60px] flex items-center justify-center touch-manipulation';
+                wordEl.textContent = word;
+                wordEl.dataset.word = word;
+                
+                wordEl.addEventListener('dragover', handleDragOver);
+                wordEl.addEventListener('drop', handleDrop);
+                wordEl.addEventListener('dragenter', handleDragEnter);
+                wordEl.addEventListener('dragleave', handleDragLeave);
+                
+                wordsColumn.appendChild(wordEl);
+            });
+        }
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            draggedElement = null;
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            if (!e.target.classList.contains('matched')) {
+                e.target.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            e.target.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drag-over');
+            
+            if (!draggedElement || e.target.classList.contains('matched')) return;
+            
+            const droppedNumber = parseInt(draggedElement.dataset.number);
+            const targetWord = e.target.dataset.word;
+            const correctWord = numberData[droppedNumber].name;
+            
+            if (targetWord === correctWord) {
+                // Correct match
+                correctMatches++;
+                gameScore += 10;
+                
+                e.target.classList.add('matched');
+                draggedElement.classList.add('matched');
+                draggedElement.draggable = false;
+                
+                matches[droppedNumber] = targetWord;
+                
+                // Check if game is complete
+                if (correctMatches === gameNumbers.length) {
+                    setTimeout(() => {
+                        showGameResult(true);
+                    }, 500);
+                }
+            } else {
+                // Wrong match
+                wrongMatches++;
+                gameScore = Math.max(0, gameScore - 2);
+                
+                e.target.classList.add('wrong-match');
+                draggedElement.classList.add('wrong-match');
+                
+                setTimeout(() => {
+                    e.target.classList.remove('wrong-match');
+                    draggedElement.classList.remove('wrong-match');
+                }, 500);
+            }
+            
+            updateGameStats();
+        }
+
+        function updateGameStats() {
+            document.getElementById('score').textContent = gameScore;
+            document.getElementById('correct').textContent = correctMatches;
+            document.getElementById('wrong').textContent = wrongMatches;
+        }
+
+        function resetGame() {
+            gameScore = 0;
+            correctMatches = 0;
+            wrongMatches = 0;
+            matches = {};
+            updateGameStats();
+            createGameElements();
+            hideGameResult();
+        }
+
+        function showGameResult(isComplete) {
+            const resultDiv = document.getElementById('gameResult');
+            const messageDiv = document.getElementById('resultMessage');
+            const detailsDiv = document.getElementById('resultDetails');
+            
+            if (isComplete) {
+                messageDiv.textContent = '🎉 Selamat! Kamu berhasil mencocokkan semua angka!';
+                detailsDiv.textContent = `Skor akhir: ${gameScore} | Benar: ${correctMatches} | Salah: ${wrongMatches}`;
+            }
+            
+            resultDiv.classList.remove('hidden');
+        }
+
+        function hideGameResult() {
+            document.getElementById('gameResult').classList.add('hidden');
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            initCanvas();
+            selectNumber(1);
+            showTab('learning'); // Start with learning tab
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            setTimeout(initCanvas, 100);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97b75175e0ea6141',t:'MTc1NzI1OTc2OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
